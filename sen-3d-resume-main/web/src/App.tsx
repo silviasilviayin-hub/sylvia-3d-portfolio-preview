@@ -23,13 +23,13 @@ type Lang = 'en' | 'zh'
 
 const COPY = {
   en: {
-    title: 'Sylvia Yin',
+    title: 'About Yin',
     paragraphs: [
       "I work at the intersection of creator ecosystems, music content and operations strategy. I turn audience signals into practical growth paths, and help good music find the people ready to hear it.",
     ],
   },
   zh: {
-    title: 'Sylvia Yin',
+    title: 'About Yin',
     paragraphs: [
       '你好，我是尹思睿。过去三年，我在网易云音乐做音乐人平台运营，关注创作者成长、用户分层与内容策略。我喜欢从数据和真实反馈里找到问题，再把想法变成能落地的运营动作，让好音乐被更多人发现。',
     ],
