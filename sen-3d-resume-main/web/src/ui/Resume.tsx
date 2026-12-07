@@ -1,263 +1,49 @@
 import { motion } from 'framer-motion'
-import { ZooopLogo } from './ZooopLogo'
-import { SOCIAL_ICONS } from './SocialIcons'
 import { FOCUS_POINTS } from '../data/focusPoints'
 
-const SOCIAL_LINKS = [
-  {
-    id: 'douyin',
-    label: '抖音',
-    href: 'https://www.douyin.com/user/MS4wLjABAAAAlmQDgHf0NlbsjrfWENm8LyrIikxSRRq7mzlzQSIStQJkV7Ju52B6A55zw5TUDU5d',
-  },
-  {
-    id: 'bilibili',
-    label: 'B站',
-    href: 'https://space.bilibili.com/275344092?spm_id_from=333.937.0.0',
-  },
-  {
-    id: 'xiaohongshu',
-    label: '小红书',
-    href: 'https://www.xiaohongshu.com/user/profile/5ceba8c8000000000502fd69',
-  },
-]
-
-// 履历数据（双语）。英文为译稿，可按需润色。
-interface ResumeGroup {
-  heading?: string
-  logo?: string
-  logoImg?: string
-  sub?: string
-  link?: string
-  items?: string[]
-  links?: { id: string; label: string; href: string }[]
-}
 interface ResumeEntry {
   period: string
   place: string
   role?: string
-  logo?: { src: string; alt: string }
   points?: string[]
-  groups?: ResumeGroup[]
 }
+
 const RESUME: Record<'en' | 'zh', { title: string; entries: ResumeEntry[] }> = {
   en: {
-    title: 'Résumé',
+    title: 'Experience',
     entries: [
-      {
-        period: '2013 – 2017',
-        place: 'Sun Yat-sen University',
-        role: 'B.S. in Software Engineering',
-      },
-      {
-        period: '2017 – 2020',
-        place: 'HOTSAR Studio · Shanghai',
-        role: 'Co-founder',
-        logo: { src: `${import.meta.env.BASE_URL}images/hotsar.jpg`, alt: 'HOTSAR' },
-        points: [
-          'Co-founder · team of 20+',
-          'Clients: Alibaba brands, Tencent, NetEase, DiDi, China Resources, McDonald’s…',
-          'Work: development / creative direction / animation / team management',
-        ],
-      },
-      {
-        period: '2020 – 2025',
-        place: 'Bad Printer Studio · Shenzhen',
-        role: 'Founder',
-        logo: { src: `${import.meta.env.BASE_URL}images/bp.png`, alt: 'Bad Printer Studio' },
-        points: [
-          'Founder · team of 14',
-          'Clients: Honor of Kings / Trip.com / ByteDance / Kuaishou / VIVO / Tecno / Xiaomi / IM Motors…',
-          'Work: team management / creative direction / animation / development',
-        ],
-      },
-      {
-        period: '2025 – Now',
-        place: 'Content Creator',
-        groups: [
-          {
-            heading: '小郑还挺忙',
-            logoImg: `${import.meta.env.BASE_URL}images/buzyzheng.png`,
-            sub: 'tech-DIY creator',
-            items: ['120K on Douyin · 87K on Bilibili · 23K on Xiaohongshu'],
-            links: SOCIAL_LINKS,
-          },
-        ],
-      },
-      {
-        period: '2026 – Now',
-        place: 'Indie Developer',
-        groups: [{ logo: 'zooop', sub: 'AI creation platform', link: 'https://zooop.ai/' }],
-      },
+      { period: '3 YEARS', place: 'NetEase Cloud Music', role: 'Creator Platform · Operations Strategy', points: ['Worked across creator growth, user segmentation and music content operations.', 'Translated behavioral data and creator feedback into labels, operating strategies and repeatable SOPs.', 'Partnered with product and technical teams to improve creator tools, content discovery and growth experiences.'] },
+      { period: 'USER STRATEGY', place: 'Segmentation & Lifecycle Operations', role: 'From audience signals to practical actions', points: ['Segmented musicians by fan scale, release frequency, activity and work performance.', 'Designed differentiated touchpoints: growth tasks for emerging creators, interviews and work-based support for mid-tier creators, and collaboration referrals for established creators.'] },
+      { period: 'CREATOR GROWTH', place: 'Musician Development', role: 'Discovery · Activation · Retention', points: ['Identified promising musicians whose work had potential but limited exposure.', 'Built screening criteria and operating SOPs, then connected selected creators with platform promotion opportunities.', 'Supported creator growth through song calls, incentive activities and targeted exposure.'] },
+      { period: 'CONTENT & CAMPAIGNS', place: 'Music Content Planning', role: 'Research · Editorial · Cross-team Delivery', points: ['Planned creator-facing campaigns and annual report storytelling.', 'Researched creator needs, studied platform trends and refined content based on performance data.', 'Worked with product, design and technical partners to move ideas from proposal to launch.'] },
+      { period: 'PERSONAL PRACTICE', place: 'Independent Creative Exploration', role: 'Illustration · Crochet · Visual Research', points: ['I keep an ongoing personal practice in drawing, color-pencil illustration and crochet.', 'I collect visual references across fashion, music and everyday life, and turn them into small independent projects.'] },
     ],
   },
   zh: {
-    title: 'Résumé',
+    title: 'Experience',
     entries: [
-      {
-        period: '2013 – 2017',
-        place: '中山大学',
-        role: '软件工程 · 本科',
-      },
-      {
-        period: '2017 – 2020',
-        place: 'HOTSAR 工作室 · 上海',
-        role: '联合创始人',
-        logo: { src: `${import.meta.env.BASE_URL}images/hotsar.jpg`, alt: 'HOTSAR' },
-        points: [
-          '联合创始人，团队人数 20+',
-          '服务客户：阿里系品牌、腾讯、网易、滴滴、华润、麦当劳…',
-          '负责：技术开发 / 创意策划 / 动画制作 / 团队管理',
-        ],
-      },
-      {
-        period: '2020 – 2025',
-        place: '坏打印机工作室 · 深圳',
-        role: '创始人',
-        logo: { src: `${import.meta.env.BASE_URL}images/bp.png`, alt: '坏打印机工作室' },
-        points: [
-          '创始人，团队人数 14',
-          '服务客户：王者荣耀 / 携程 / 字节 / 快手 / VIVO / 传音 / 小米…',
-          '负责：团队管理 / 创意策划 / 动画制作 / 技术开发',
-        ],
-      },
-      {
-        period: '2025 – 至今',
-        place: '自媒体博主',
-        groups: [
-          {
-            heading: '小郑还挺忙',
-            logoImg: `${import.meta.env.BASE_URL}images/buzyzheng.png`,
-            sub: '科技 DIY 博主',
-            items: ['抖音 12 万 · B站 8.7 万 · 小红书 2.3 万 关注'],
-            links: SOCIAL_LINKS,
-          },
-        ],
-      },
-      {
-        period: '2026 – 至今',
-        place: '独立开发',
-        groups: [{ logo: 'zooop', sub: 'AI 创作平台', link: 'https://zooop.ai/' }],
-      },
+      { period: '3 YEARS', place: '网易云音乐', role: '音乐人平台 · 产运部 · 用户策略运营', points: ['围绕音乐人创作者生态，参与用户策略、创作者成长与音乐内容运营。', '从行为数据和创作者反馈出发，沉淀用户标签、分层策略与可复用 SOP。', '协同产品、设计和技术团队，推动创作者工具、内容发现与成长体验优化。'] },
+      { period: 'USER STRATEGY', place: '用户分层与精细化运营', role: '从用户信号到差异化运营动作', points: ['根据粉丝量、作品发布频率、活跃程度和作品表现，对音乐人进行分层。', '底部音乐人侧重成长任务与歌曲征集；中部音乐人通过一对一访谈和作品触达；头部音乐人推荐联动合作机会。'] },
+      { period: 'CREATOR GROWTH', place: '音乐人扶持与成长', role: '发现 · 激活 · 成长', points: ['主动挖掘作品质量不错、但平台曝光不足的潜力音乐人。', '建立筛选标准与运营 SOP，并为合适的音乐人争取平台推广资源。', '通过歌曲征集、创作者激励和定向曝光，帮助创作者获得更多成长机会。'] },
+      { period: 'CONTENT & CAMPAIGNS', place: '音乐内容与活动策划', role: '调研 · 策划 · 跨团队落地', points: ['参与音乐人年度报告、Beat 交易专区等项目的策划与运营。', '结合音乐人需求、平台趋势和项目数据持续调整内容与活动。', '与产品、设计、技术等团队协作，推动方案从构思走向上线。'] },
+      { period: 'PERSONAL PRACTICE', place: '个人创作与探索', role: '绘画 · 针织 · 视觉研究', points: ['持续进行绘画、彩铅和钩织等个人创作。', '从时装、音乐和日常生活中收集视觉灵感，发展独立的小型创作项目。'] },
     ],
   },
 }
 
-// 履历条目依次对应 glb 里的聚焦锚点（相机停靠点），顺序须与 entries 一致。
-// 名单是唯一真源，见 data/focusPoints.ts（Scene.tsx 也从那里取）。
 const POINT_ORDER = FOCUS_POINTS
-
 const EASE = [0.22, 1, 0.36, 1]
-const containerV = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
-}
-const itemV = {
-  hidden: { opacity: 0, y: 26 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE } },
-}
-
-function Group({ group }: { group: ResumeGroup }) {
-  const heading =
-    group.logo === 'zooop' ? (
-      <a
-        className="zooop-logo-link"
-        href={group.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="ZOOOP"
-      >
-        <ZooopLogo className="zooop-logo" animated />
-      </a>
-    ) : group.link ? (
-      <a className="about-link" href={group.link} target="_blank" rel="noopener noreferrer">
-        {group.heading}
-      </a>
-    ) : (
-      <span>{group.heading}</span>
-    )
-
-  return (
-    <motion.div className="tl-group" variants={itemV}>
-      <div className="tl-group-head">
-        {group.logoImg && (
-          <span className="tl-group-logo">
-            <img src={group.logoImg} alt={group.heading || ''} loading="lazy" />
-          </span>
-        )}
-        {heading}
-        {group.sub && <span className="tl-group-sub">{group.sub}</span>}
-      </div>
-      {group.items && (
-        <ul className="tl-points">
-          {group.items.map((it, i) => (
-            <li key={i}>{it}</li>
-          ))}
-        </ul>
-      )}
-      {group.links && (
-        <div className="tl-logos">
-          {group.links.map((l) => {
-            const Icon = SOCIAL_ICONS[l.id as keyof typeof SOCIAL_ICONS]
-            return (
-              <a
-                key={l.id}
-                className="tl-logo"
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={l.label}
-                title={l.label}
-              >
-                <Icon />
-              </a>
-            )
-          })}
-        </div>
-      )}
-    </motion.div>
-  )
-}
+const itemV = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }
 
 function Entry({ entry, index }: { entry: ResumeEntry; index: number }) {
   return (
-    <motion.div
-      className="tl-entry"
-      data-point={POINT_ORDER[index]}
-      variants={containerV}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: '-12% 0px -12% 0px' }}
-    >
+    <motion.div className="tl-entry" data-point={POINT_ORDER[index]} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-12% 0px -12% 0px' }}>
       <motion.span className="tl-dot" variants={itemV} aria-hidden="true" />
-      {/* tl-body 包住文字内容（点保持在外做时间轴标记）：移动端可给它加卡片衬底，
-          且它紧贴内容高度，不含 tl-entry 用于排布的大 padding。
-          用普通 div（非 motion）：framer 变体经 React context 穿透它，叶子元素仍是
-          tl-entry 的直接 stagger 子级，入场动画与包裹前完全一致。 */}
       <div className="tl-body">
-        <motion.div className="tl-period" variants={itemV}>
-          {entry.period}
-        </motion.div>
-        <motion.div className="tl-head" variants={itemV}>
-          {entry.logo && (
-            <span className="tl-logo-chip">
-              <img src={entry.logo.src} alt={entry.logo.alt} loading="lazy" />
-            </span>
-          )}
-          <h3 className="tl-place">{entry.place}</h3>
-        </motion.div>
-        {entry.role && (
-          <motion.div className="tl-role" variants={itemV}>
-            {entry.role}
-          </motion.div>
-        )}
-        {entry.points && (
-          <motion.ul className="tl-points" variants={itemV}>
-            {entry.points.map((p, i) => (
-              <li key={i}>{p}</li>
-            ))}
-          </motion.ul>
-        )}
-        {entry.groups && entry.groups.map((g, i) => <Group key={i} group={g} />)}
+        <motion.div className="tl-period" variants={itemV}>{entry.period}</motion.div>
+        <motion.div className="tl-head" variants={itemV}><h3 className="tl-place">{entry.place}</h3></motion.div>
+        {entry.role && <motion.div className="tl-role" variants={itemV}>{entry.role}</motion.div>}
+        {entry.points && <motion.ul className="tl-points" variants={itemV}>{entry.points.map((p, i) => <li key={i}>{p}</li>)}</motion.ul>}
       </div>
     </motion.div>
   )
@@ -267,20 +53,8 @@ export default function Resume({ lang }: { lang: 'en' | 'zh' }) {
   const data = RESUME[lang]
   return (
     <section className="resume" lang={lang}>
-      <motion.h2
-        className="resume-title"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-10% 0px' }}
-        transition={{ duration: 0.7, ease: EASE }}
-      >
-        {data.title}
-      </motion.h2>
-      <div className="timeline">
-        {data.entries.map((e, i) => (
-          <Entry key={i} entry={e} index={i} />
-        ))}
-      </div>
+      <motion.h2 className="resume-title" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 0.7, ease: EASE }}>{data.title}</motion.h2>
+      <div className="timeline">{data.entries.map((e, i) => <Entry key={i} entry={e} index={i} />)}</div>
     </section>
   )
 }
