@@ -94,7 +94,7 @@ export default function App() {
         <div className="hero-frame" />
         <span className="hero-mark tl">+</span><span className="hero-mark tr">+</span>
         <span className="hero-mark bl">+</span><span className="hero-mark br">+</span>
-        <div className="hero-meta hm-tl"><span className="hm-name">Sylvia Yin</span><span>Creator Ecosystem Operations</span></div>
+        <div className="hero-meta hm-tl"><span className="hm-name">尹思睿</span><span>Creator Ecosystem Operations</span></div>
         <div className="hero-meta hm-tr">Portfolio — 2026</div>
         <div className="hero-meta hm-bl">Music · Creators · Strategy</div>
         <div className="hero-meta hm-right">NetEase Cloud Music · 3 Years</div>
