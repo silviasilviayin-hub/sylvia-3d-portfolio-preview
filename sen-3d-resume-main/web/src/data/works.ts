@@ -7,6 +7,9 @@ export interface WorkListItem {
   slug?: string
 }
 export interface WorkSection {
+  groups?: { heading: string; items: string[] }[]
+  awards?: string[]
+  footer?: string
   id: string
   no: string
   title: string
