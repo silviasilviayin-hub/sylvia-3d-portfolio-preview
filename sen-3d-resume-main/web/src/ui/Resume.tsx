@@ -55,6 +55,11 @@ export default function Resume({ lang }: { lang: 'en' | 'zh' }) {
     <section className="resume" lang={lang}>
       <motion.h2 className="resume-title" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 0.7, ease: EASE }}>{data.title}</motion.h2>
       <div className="timeline">{data.entries.map((e, i) => <Entry key={i} entry={e} index={i} />)}</div>
+      <motion.div className="education" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-10% 0px' }} transition={{ duration: 0.7, ease: EASE }}>
+        <div className="education-period">2015 — 2020</div>
+        <div className="education-school">{lang === 'zh' ? '上海建桥学院' : 'Shanghai Jian Qiao University'}</div>
+        <div className="education-major">{lang === 'zh' ? '英语专业' : 'English Major'}</div>
+      </motion.div>
     </section>
   )
 }
