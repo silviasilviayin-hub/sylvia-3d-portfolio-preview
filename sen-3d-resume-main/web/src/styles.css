@@ -347,6 +347,29 @@ canvas {
 }
 
 /* ---------- 履历时间轴 ---------- */
+.education {
+  width: min(480px, 90vw);
+  margin: 0 6vw 0 auto;
+  padding: 24px 0 0 34px;
+  border-top: 1px solid rgba(244, 241, 234, 0.16);
+}
+.education-period {
+  margin-bottom: 0.6em;
+  color: rgba(244, 241, 234, 0.62);
+  font: 12px/1.4 'Helvetica Neue', system-ui, sans-serif;
+  letter-spacing: 0.16em;
+}
+.education-school {
+  color: var(--ink);
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 600;
+}
+.education-major {
+  margin-top: 7px;
+  color: rgba(244, 241, 234, 0.72);
+  font-size: 14px;
+}
+
 .resume {
   /* 正文与 resume 间距拉大约一倍 */
   padding: 20vh 24px 20vh;
