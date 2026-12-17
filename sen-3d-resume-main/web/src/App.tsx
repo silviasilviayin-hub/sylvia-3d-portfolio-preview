@@ -1,21 +1,127 @@
-import { Suspense, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
-import * as THREE from 'three'
-import Scene from './scene/Scene'
-import NoiseOverlay from './ui/NoiseOverlay'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useScroll, useTransform, useMotionValue, useSpring, useReducedMotion, type MotionValue } from 'framer-motion'
+import portrait from './sylvia-portrait.webp'
 import Resume from './ui/Resume'
 import Works from './ui/Works'
-import LoadingScreen from './ui/LoadingScreen'
-import { useStore } from './store'
 
-function Backdrop() {
-  const setActive = useStore((s) => s.setActive)
+// V0.4: use the approved clay portrait as a lightweight, scroll-driven 2.5D scene.
+// No WebGL dependency for the visible scene; the original GLB remains in the repo.
+const clamp01 = (value: number) => Math.max(0, Math.min(1, value))
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
+const smooth = (t: number) => t * t * (3 - 2 * t)
+
+function PortraitScene() {
+  const reduced = useReducedMotion()
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const scale = useMotionValue(1)
+  const opacity = useMotionValue(1)
+  const mouseX = useMotionValue(0)
+  const mouseY = useMotionValue(0)
+  const rotateX = useMotionValue(0)
+  const rotateY = useMotionValue(0)
+  const spring = { stiffness: 85, damping: 22, mass: 0.8 }
+  const sx = useSpring(x, spring), sy = useSpring(y, spring)
+  const sz = useSpring(scale, spring), sa = useSpring(opacity, spring)
+  const px = useSpring(mouseX, spring), py = useSpring(mouseY, spring)
+  const rx = useSpring(rotateX, spring), ry = useSpring(rotateY, spring)
+
+  useEffect(() => {
+    let pending = 0
+    const update = () => {
+      pending = 0
+      const w = window.innerWidth, h = window.innerHeight
+      const scroll = window.scrollY
+      const mobile = w <= 640
+      const anchors = Array.from(document.querySelectorAll<HTMLElement>('.tl-entry[data-point]'))
+      const stops = [0, ...anchors.map(el => Math.max(1, scroll + el.getBoundingClientRect().top - h * 0.30))]
+      const poses = [{ x: 0, y: 0, z: 1, a: 1 }, ...anchors.map((_, i) => ({
+        x: mobile ? -w * 0.08 : -w * 0.25,
+        y: [-0.04, 0.06, -0.09, 0.04, -0.03][i % 5] * h,
+        z: mobile ? 1.02 : [1.15, 1.32, 1.18, 1.38, 1.2][i % 5],
+        a: mobile ? 0.36 : 0.95,
+      }))]
+      let i = 0
+      while (i < stops.length - 2 && scroll > stops[i + 1]) i++
+      const a = poses[i], b = poses[Math.min(i + 1, poses.length - 1)]
+      const t = stops.length > 1 ? smooth(clamp01((scroll - stops[i]) / Math.max(1, stops[i + 1] - stops[i]))) : 0
+      const g = document.querySelector('.wk-gallery')?.getBoundingClientRect()
+      const enter = g ? smooth(clamp01(1 - g.top / h)) : 0
+      // Let the portrait recede as the original horizontal gallery arrives.
+      x.set(reduced ? 0 : mix(mix(a.x, b.x, t), -w * 0.13, enter))
+      y.set(reduced ? 0 : mix(a.y, b.y, t))
+      scale.set(reduced ? 1 : mix(mix(a.z, b.z, t), 1.04, enter))
+      opacity.set(mix(mix(a.a, b.a, t), 0.28, enter))
+    }
+    const schedule = () => { if (!pending) pending = requestAnimationFrame(update) }
+    const reset = () => { mouseX.set(0); mouseY.set(0); rotateX.set(0); rotateY.set(0) }
+    const pointer = (e: PointerEvent) => {
+      if (reduced || e.pointerType !== 'mouse' || window.innerWidth <= 640) return
+      const nx = e.clientX / window.innerWidth * 2 - 1
+      const ny = e.clientY / window.innerHeight * 2 - 1
+      mouseX.set(nx * 13); mouseY.set(ny * 9)
+      rotateX.set(-ny * 2); rotateY.set(nx * 3.5)
+    }
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('pointermove', pointer, { passive: true })
+    document.documentElement.addEventListener('pointerleave', reset)
+    const resizeObserver = new ResizeObserver(schedule)
+    const main = document.querySelector('main.content')
+    if (main) resizeObserver.observe(main)
+    update()
+    return () => {
+      cancelAnimationFrame(pending)
+      resizeObserver.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('pointermove', pointer)
+      document.documentElement.removeEventListener('pointerleave', reset)
+    }
+  }, [reduced, x, y, scale, opacity, mouseX, mouseY, rotateX, rotateY])
+
   return (
-    <mesh position={[0, 0, -40]} onClick={() => setActive(null)}>
-      <planeGeometry args={[600, 300]} />
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-    </mesh>
+    <div className="scene-bg sylvia-portrait-scene" aria-hidden="true">
+      <style>{`
+        .sylvia-portrait-scene {
+          overflow: hidden;
+          background: radial-gradient(ellipse at 50% 38%, #969587 0%, #777e6d 27%, #485746 56%, #25372a 78%, #142219 100%);
+        }
+        .sylvia-portrait-plane {
+          position: absolute; inset: 0;
+          display: grid; place-items: center;
+          padding-bottom: 12vh;
+          perspective: 1400px;
+        }
+        .sylvia-portrait-frame {
+          width: min(66vh, 86vw);
+          aspect-ratio: 1114 / 1411;
+          transform-origin: 50% 40%;
+          will-change: transform, opacity;
+        }
+        .sylvia-portrait-photo {
+          display: block; width: 100%; height: 100%; object-fit: contain;
+          user-select: none; pointer-events: none;
+          -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 79%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 79%, transparent 100%);
+        }
+        .sylvia-portrait-shade {
+          position: absolute; inset: 0; pointer-events: none;
+          background: linear-gradient(to top, rgba(13,26,17,.90) 0%, rgba(13,26,17,.32) 29%, rgba(13,26,17,0) 52%);
+        }
+        @media (max-width: 640px) {
+          .sylvia-portrait-plane { padding-bottom: 18vh; }
+          .sylvia-portrait-frame { width: min(94vw, 64vh); }
+          .hero .about[lang='zh'] .about-body { font-size: 12px; }
+        }
+      `}</style>
+      <div className="sylvia-portrait-plane">
+        <motion.div className="sylvia-portrait-frame" style={{ x: sx, y: sy, scale: sz, opacity: sa }}>
+          <motion.img className="sylvia-portrait-photo" src={portrait} alt="" draggable={false} fetchPriority="high" style={{ x: px, y: py, rotateX: rx, rotateY: ry }} />
+        </motion.div>
+      </div>
+      <div className="sylvia-portrait-shade" />
+    </div>
   )
 }
 
@@ -80,15 +186,9 @@ export default function App() {
 
   return (
     <>
-      <LoadingScreen />
-      <div className="scene-bg">
-        <Canvas shadows={{ type: THREE.PCFShadowMap }} dpr={[1, 1.5]} camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }} gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}>
-          <color attach="background" args={['#101811']} />
-          <Suspense fallback={null}><Backdrop /><Scene /></Suspense>
-        </Canvas>
-      </div>
+      <PortraitScene />
       <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
-      <motion.div className="stage-fog" style={{ background: fogBg }} aria-hidden="true" />
+      <motion.div className="stage-fog" style={{ background: fogBg, backdropFilter: fogBlur, WebkitBackdropFilter: fogBlur }} aria-hidden="true" />
       <motion.div className="glass-rail" style={{ opacity: railOpacity }} aria-hidden="true" />
       <motion.div className="hero-chrome" style={{ opacity: heroChromeOpacity }} aria-hidden="true">
         <div className="hero-frame" />
@@ -99,7 +199,6 @@ export default function App() {
         <div className="hero-meta hm-bl">Music · Creators · Strategy</div>
         <div className="hero-meta hm-right">NetEase Cloud Music · 3 Years</div>
       </motion.div>
-      <NoiseOverlay />
       <main className="content">
         <Hero lang={lang} cueOpacity={cueOpacity} />
         <Resume lang={lang} />
